@@ -1,0 +1,6 @@
+{
+    "master_address": "localhost:50051",
+    "chunk_size_bytes": 67108864,
+    "max_retries": 3,
+    "timeout_ms": 10000
+}

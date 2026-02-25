@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package dfs.chunk;
+
+import "common.proto";
+
+// ──────────────────────────────────────────────
+// Client → ChunkServer RPCs
+// ──────────────────────────────────────────────
+
+message WriteChunkRequest {
+    dfs.ChunkHandle handle = 1;
+    int64 offset = 2;
+    bytes data = 3;
+    int64 version = 4;
+    // Forward list: remaining chunk servers to replicate to
+    repeated dfs.ChunkServerLocation forward_to = 5;
+}
+
+message WriteChunkResponse {
+    dfs.Status status = 1;
+    int64 bytes_written = 2;
+}
+
+message ReadChunkRequest {
+    dfs.ChunkHandle handle = 1;
+    int64 offset = 2;
+    int64 length = 3;
+    int64 version = 4;
+}
+
+message ReadChunkResponse {
+    dfs.Status status = 1;
+    bytes data = 2;
+    int64 bytes_read = 3;
+}
+
+message DeleteChunkRequest {
+    dfs.ChunkHandle handle = 1;
+}
+
+message DeleteChunkResponse {
+    dfs.Status status = 1;
+}
+
+// ──────────────────────────────────────────────
+// ChunkServer → ChunkServer (replication)
+// ──────────────────────────────────────────────
+
+message ReplicateChunkRequest {
+    dfs.ChunkHandle handle = 1;
+    bytes data = 2;
+    int64 version = 3;
+}
+
+message ReplicateChunkResponse {
+    dfs.Status status = 1;
+}
+
+// ──────────────────────────────────────────────
+// Chunk service definition
+// ──────────────────────────────────────────────
+
+service ChunkService {
+    rpc WriteChunk(WriteChunkRequest)           returns (WriteChunkResponse);
+    rpc ReadChunk(ReadChunkRequest)             returns (ReadChunkResponse);
+    rpc DeleteChunk(DeleteChunkRequest)         returns (DeleteChunkResponse);
+    rpc ReplicateChunk(ReplicateChunkRequest)   returns (ReplicateChunkResponse);
+}

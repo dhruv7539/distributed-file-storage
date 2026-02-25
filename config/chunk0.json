@@ -1,0 +1,8 @@
+{
+    "id": "chunk-0",
+    "address": "0.0.0.0:50100",
+    "master_address": "localhost:50051",
+    "data_dir": "/tmp/dfs/chunk-0",
+    "max_storage_bytes": 10737418240,
+    "heartbeat_interval_ms": 3000
+}

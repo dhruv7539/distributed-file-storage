@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package dfs;
+
+// Represents a chunk handle (unique ID for a chunk)
+message ChunkHandle {
+    string chunk_id = 1;
+}
+
+// Location of a chunk server
+message ChunkServerLocation {
+    string address = 1;  // host:port
+    string server_id = 2;
+}
+
+// Metadata for a single chunk
+message ChunkInfo {
+    ChunkHandle handle = 1;
+    int64 version = 2;
+    repeated ChunkServerLocation locations = 3;
+}
+
+// File metadata
+message FileMetadata {
+    string path = 1;
+    int64 file_size = 2;
+    int64 chunk_size = 3;
+    repeated ChunkInfo chunks = 4;
+    int64 created_at = 5;
+    int64 modified_at = 6;
+    bool is_directory = 7;
+}
+
+// Status response
+message Status {
+    int32 code = 1;       // 0 = OK
+    string message = 2;
+}

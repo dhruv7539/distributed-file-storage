@@ -1,0 +1,126 @@
+syntax = "proto3";
+
+package dfs.master;
+
+import "common.proto";
+
+// ──────────────────────────────────────────────
+// Client → Master RPCs
+// ──────────────────────────────────────────────
+
+message CreateFileRequest {
+    string path = 1;
+}
+
+message CreateFileResponse {
+    dfs.Status status = 1;
+    dfs.FileMetadata metadata = 2;
+}
+
+message DeleteFileRequest {
+    string path = 1;
+}
+
+message DeleteFileResponse {
+    dfs.Status status = 1;
+}
+
+message GetFileInfoRequest {
+    string path = 1;
+}
+
+message GetFileInfoResponse {
+    dfs.Status status = 1;
+    dfs.FileMetadata metadata = 2;
+}
+
+message ListDirectoryRequest {
+    string path = 1;
+}
+
+message ListDirectoryResponse {
+    dfs.Status status = 1;
+    repeated dfs.FileMetadata entries = 2;
+}
+
+message MkdirRequest {
+    string path = 1;
+}
+
+message MkdirResponse {
+    dfs.Status status = 1;
+}
+
+// Client asks master for chunk locations to write to
+message AllocateChunkRequest {
+    string file_path = 1;
+    int64 chunk_index = 2;
+}
+
+message AllocateChunkResponse {
+    dfs.Status status = 1;
+    dfs.ChunkHandle handle = 2;
+    repeated dfs.ChunkServerLocation locations = 3;
+    int64 version = 4;
+}
+
+// Client asks master where to read a chunk
+message GetChunkLocationsRequest {
+    string file_path = 1;
+    int64 chunk_index = 2;
+}
+
+message GetChunkLocationsResponse {
+    dfs.Status status = 1;
+    dfs.ChunkHandle handle = 2;
+    repeated dfs.ChunkServerLocation locations = 3;
+    int64 version = 4;
+}
+
+message ReportCompletedWriteRequest {
+    string file_path = 1;
+    int64 chunk_index = 2;
+    dfs.ChunkHandle handle = 3;
+    int64 bytes_written = 4;
+}
+
+message ReportCompletedWriteResponse {
+    dfs.Status status = 1;
+}
+
+// ──────────────────────────────────────────────
+// ChunkServer → Master RPCs
+// ──────────────────────────────────────────────
+
+message HeartbeatRequest {
+    dfs.ChunkServerLocation server = 1;
+    int64 available_space_bytes = 2;
+    int32 num_chunks = 3;
+    repeated string chunk_ids = 4;
+}
+
+message HeartbeatResponse {
+    dfs.Status status = 1;
+    repeated string chunks_to_delete = 2;   // GC
+}
+
+// ──────────────────────────────────────────────
+// Master service definition
+// ──────────────────────────────────────────────
+
+service MasterService {
+    // File operations
+    rpc CreateFile(CreateFileRequest)           returns (CreateFileResponse);
+    rpc DeleteFile(DeleteFileRequest)           returns (DeleteFileResponse);
+    rpc GetFileInfo(GetFileInfoRequest)         returns (GetFileInfoResponse);
+    rpc ListDirectory(ListDirectoryRequest)     returns (ListDirectoryResponse);
+    rpc Mkdir(MkdirRequest)                     returns (MkdirResponse);
+
+    // Chunk operations
+    rpc AllocateChunk(AllocateChunkRequest)     returns (AllocateChunkResponse);
+    rpc GetChunkLocations(GetChunkLocationsRequest) returns (GetChunkLocationsResponse);
+    rpc ReportCompletedWrite(ReportCompletedWriteRequest) returns (ReportCompletedWriteResponse);
+
+    // ChunkServer heartbeat
+    rpc Heartbeat(HeartbeatRequest)             returns (HeartbeatResponse);
+}
