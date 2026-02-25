@@ -91,7 +91,7 @@ sudo apt install cmake libgrpc++-dev protobuf-compiler-grpc libspdlog-dev nlohma
 ### 2. Build
 
 ```bash
-git clone https://github.com/yourusername/distributed-file-storage.git
+git clone https://github.com/dhruv7539/distributed-file-storage.git
 cd distributed-file-storage
 
 cmake -B build -DCMAKE_BUILD_TYPE=Release
